@@ -1,0 +1,66 @@
+/* Styles généraux et police */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333333;
+    background-color: #f8f9fa !important;
+}
+
+/* Personnalisation de la barre de navigation */
+.navbar {
+    border-bottom: 3px solid #0dcaf0; /* Ligne thématique bleu info */
+}
+
+/* Ombres adoucies pour un effet moderne */
+.shadow-sm {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Zone de texte Monospace pour les CSR et certificats */
+textarea.font-monospace, code.font-monospace, p.font-monospace {
+    font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    background-color: #f1f3f5;
+    color: #d63384;
+    border: 1px solid #dee2e6;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+}
+
+textarea.font-monospace {
+    color: #212529;
+    padding: 1rem;
+    background-color: #2b3035;
+    color: #f8f9fa;
+    border: 1px solid #495057;
+}
+
+/* Badges de statut adoucis pour le registre (Tableau) */
+.bg-light-success {
+    background-color: #e6f7ed !important;
+    color: #1f8b4c !important;
+}
+
+.bg-light-danger {
+    background-color: #fde8e8 !important;
+    color: #e13d3d !important;
+}
+
+/* Animations légères sur les cartes du Dashboard */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Icône animée de radar pour l'attente de diagnostic */
+.fa-radar {
+    animation: blinker 2s linear infinite;
+}
+
+@keyframes blinker {
+    50% {
+        opacity: 0.4;
+    }
+}

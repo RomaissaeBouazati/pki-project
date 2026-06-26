@@ -1,0 +1,70 @@
+[ ca ]
+default_ca = CA_default
+
+[ CA_default ]
+# Chemins vers les dossiers de l'Intermediate CA
+dir               = ./intermediate-ca
+certs             = $dir/certs
+new_certs_dir     = $dir/certs
+database          = $dir/db/index.txt
+serial            = $dir/db/serial
+private_key       = $dir/private/intermediate.key.pem
+certificate       = $dir/certs/intermediate.cert.pem
+
+# Configuration des listes de révocation (CRL)
+crlnumber         = $dir/db/crlnumber
+crl               = $dir/crl/intermediate.crl.pem
+default_crl_days  = 30           # La CRL doit être renouvelée tous les 30 jours
+
+# Configuration des durées de validité et algorithmes
+default_md        = sha256
+default_days      = 375          # Les certificats finaux signés durent environ 1 an
+policy            = policy_loose
+
+[ policy_loose ]
+# Moins stricte que la Root : permet de signer des certificats pour n'importe quelle entité
+countryName             = optional
+stateOrProvinceName     = optional
+localityName            = optional
+organizationName        = optional
+organizationalUnitName  = optional
+commonName              = supplied
+emailAddress            = optional
+
+[ req ]
+# Options pour la création des demandes de certificats (CSR)
+default_bits        = 2048
+distinguished_name  = req_distinguished_name
+string_mask         = utf8only
+default_md          = sha256
+
+[ req_distinguished_name ]
+countryName                     = Country Name (2 letter code)
+stateOrProvinceName             = State or Province Name
+localityName                    = Locality Name
+organizationName                = Organization Name
+organizationalUnitName          = Organizational Unit Name
+commonName                      = Common Name
+
+[ v3_intermediate_ca ]
+# Extensions lorsque l'intermédiaire signe une autre CA (non utilisé ici mais requis par sécurité)
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid:always,issuer
+basicConstraints       = critical, CA:true, pathlen:0
+keyUsage               = critical, digitalSignature, cRLSign, keyCertSign
+
+[ usr_cert ]
+# Extensions pour les certificats clients (Leaf - Utilisateurs)
+basicConstraints       = CA:FALSE
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid,issuer
+keyUsage               = critical, nonRepudiation, digitalSignature, keyEncipherment
+extendedKeyUsage       = clientAuth, emailProtection
+
+[ server_cert ]
+# Extensions pour les certificats serveurs (Leaf - Web HTTPs)
+basicConstraints       = CA:FALSE
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid,issuer:always
+keyUsage               = critical, digitalSignature, keyEncipherment
+extendedKeyUsage       = serverAuth

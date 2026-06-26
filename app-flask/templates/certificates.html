@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="p-4 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1 text-dark fw-bold"><i class="fa-solid fa-list-check text-success me-2"></i>Registre des Certificats Émis</h2>
+                <p class="text-muted mb-0">Historique complet des certificats signés par l'Autorité Intermédiaire (Intermediate CA).</p>
+            </div>
+            <a href="{{ url_for('issue_cert') }}" class="btn btn-sm btn-primary shadow-sm">
+                <i class="fa-solid fa-plus me-1"></i> Émettre
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary">
+                            <tr>
+                                <th class="ps-4">Statut</th>
+                                <th>N° de Série (Hex)</th>
+                                <th>Nom Commun (Common Name)</th>
+                                <th>Date d'Émission</th>
+                                <th>Date de Révocation</th>
+                                <th class="text-end pe-4">Actions de Gestion</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if certs %}
+                                {% for cert in certs %}
+                                <tr>
+                                    <td class="ps-4">
+                                        {% if cert.status == 'Valide' %}
+                                            <span class="badge bg-light-success border border-success-subtle px-2 py-1">
+                                                <i class="fa-solid fa-circle shadow-sm me-1 small"></i> Valide
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-light-danger border border-danger-subtle px-2 py-1">
+                                                <i class="fa-solid fa-ban me-1 small"></i> Révoqué
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-dark font-monospace text-light px-2 py-1">{{ cert.serial }}</span>
+                                    </td>
+
+                                    <td class="fw-semibold text-dark">
+                                        {{ cert.cn }}
+                                    </td>
+
+                                    <td class="text-muted small">
+                                        <i class="fa-regular fa-calendar me-1"></i> {{ cert.date_emission }}
+                                    </td>
+
+                                    <td class="small">
+                                        {% if cert.status == 'Révoqué' %}
+                                            <span class="text-danger fw-semibold">
+                                                <i class="fa-solid fa-calendar-xmark me-1"></i> {{ cert.date_revocation }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted" style="opacity: 0.5;">—</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-end pe-4">
+                                        <a href="{{ url_for('download_cert', serial=cert.serial) }}" class="btn btn-sm btn-outline-primary me-1" title="Télécharger le certificat (.crt)">
+                                            <i class="fa-solid fa-download me-1"></i> Certificat
+                                        </a>
+
+                                        {% if cert.status == 'Valide' %}
+                                            <a href="{{ url_for('revoke', serial=cert.serial) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Êtes-vous sûr de vouloir révoquer ce certificat ?');" title="Placer dans la liste de révocation">
+                                                <i class="fa-solid fa-gavel me-1"></i> Révoqué
+                                            </a>
+                                        {% else %}
+                                            <button class="btn btn-sm btn-secondary" disabled title="Déjà révoqué">
+                                                <i class="fa-solid fa-gavel me-1"></i> Révoqué
+                                            </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="fa-regular fa-folder-open display-6 d-block mb-3 text-secondary"></i>
+                                        Aucun certificat n'a été émis pour le moment.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-light-success { background-color: #e6f7ed !important; color: #1f8b4c !important; }
+    .bg-light-danger { background-color: #fde8e8 !important; color: #e13d3d !important; }
+</style>
+{% endblock %}

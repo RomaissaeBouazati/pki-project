@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="p-4 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1 text-dark fw-bold">Tableau de Bord PKI</h2>
+                <p class="text-muted mb-0">Vue d'ensemble et état de l'Infrastructure à Clés Publiques à 3 niveaux.</p>
+            </div>
+            <span class="badge bg-info p-2 fs-6">Master MMSD</span>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3 mb-md-0">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="card-title mb-0 fw-bold text-secondary">
+                        <i class="fa-solid fa-crown text-warning me-2"></i>Autorité Racine (Root CA)
+                    </h5>
+                    {% if root_status == 'Active' %}
+                        <span class="badge bg-success"><i class="fa-solid fa-circle-check me-1"></i> Opérationnelle</span>
+                    {% else %}
+                        <span class="badge bg-danger"><i class="fa-solid fa-circle-xmark me-1"></i> Inactive</span>
+                    {% endif %}
+                </div>
+                <p class="card-text text-muted small">
+                    Autorité de niveau 1 auto-signée. Sécurisée et isolée, elle sert uniquement à signer l'autorité intermédiaire.
+                </p>
+                <div class="bg-light p-2 rounded text-truncate font-monospace small">
+                    <strong>DN :</strong> /C=MA/ST=Tangier/O=FSTT/CN=MMSD Root CA
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="card-title mb-0 fw-bold text-secondary">
+                        <i class="fa-solid fa-key text-info me-2"></i>Autorité Intermédiaire
+                    </h5>
+                    {% if intermediate_status == 'Active' %}
+                        <span class="badge bg-success"><i class="fa-solid fa-circle-check me-1"></i> Opérationnelle</span>
+                    {% else %}
+                        <span class="badge bg-danger"><i class="fa-solid fa-circle-xmark me-1"></i> Inactive</span>
+                    {% endif %}
+                </div>
+                <p class="card-text text-muted small">
+                    Autorité de niveau 2 signée par la Root. Elle protège la clé racine et gère directement la délivrance des certificats finaux.
+                </p>
+                <div class="bg-light p-2 rounded text-truncate font-monospace small">
+                    <strong>DN :</strong> /C=MA/ST=Tangier/O=FSTT/CN=MMSD Intermediate CA
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-secondary">
+            <div class="card-body text-center py-4">
+                <h1 class="display-4 fw-bold text-dark mb-1">{{ total_certs }}</h1>
+                <span class="text-secondary small fw-bold text-uppercase">Total Certificats Émis</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-success">
+            <div class="card-body text-center py-4">
+                <h1 class="display-4 fw-bold text-success mb-1">{{ valides }}</h1>
+                <span class="text-success small fw-bold text-uppercase">Certificats Actifs / Valides</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-danger">
+            <div class="card-body text-center py-4">
+                <h1 class="display-4 fw-bold text-danger mb-1">{{ revoques }}</h1>
+                <span class="text-danger small fw-bold text-uppercase">Certificats Révoqués (CRL)</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-2">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('issue_cert') }}" class="btn btn-primary px-4 me-2 shadow-sm">
+            <i class="fa-solid fa-plus me-2"></i>Émettre un nouveau certificat
+        </a>
+        <a href="{{ url_for('certificates') }}" class="btn btn-outline-secondary px-4 shadow-sm">
+            <i class="fa-solid fa-list me-2"></i>Voir le registre complet
+        </a>
+    </div>
+</div>
+<div class="row mt-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm p-4 bg-white rounded-3 border-start border-4 border-primary">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-light-primary p-3 rounded-circle me-3 text-primary">
+                    <i class="fa-solid fa-bullseye fa-xl"></i>
+                </div>
+                <h5 class="card-title mb-0 fw-bold text-dark">Objectif du Projet</h5>
+            </div>
+            <p class="card-text text-muted small lh-base">
+                Conception et mise en œuvre d'une Infrastructure à Clés Publiques (PKI) robuste à 3 niveaux (Root, Intermediate, Leaf). Ce projet vise à automatiser de manière sécurisée la signature de requêtes CSR, le suivi du registre et la gestion de la liste de révocation (CRL).
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm p-4 bg-white rounded-3 border-start border-4 border-success">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-light-success p-3 rounded-circle me-3 text-success">
+                    <i class="fa-solid fa-eye fa-xl"></i>
+                </div>
+                <h5 class="card-title mb-0 fw-bold text-dark">Notre Vision</h5>
+            </div>
+            <p class="card-text text-muted small lh-base">
+                Simplifier et démocratiser la gestion de la confiance cryptographique. En combinant la puissance d'OpenSSL à la flexibilité d'une interface web moderne, l'objectif est d'offrir une visibilité totale et en temps réel sur le cycle de vie de la sécurité d'un réseau.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm p-4 bg-white rounded-3 border-start border-4 border-info">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-light-info p-3 rounded-circle me-3 text-info">
+                    <i class="fa-solid fa-user-graduate fa-xl"></i>
+                </div>
+                <h5 class="card-title mb-0 fw-bold text-dark">Réalisé par</h5>
+            </div>
+            <div class="card-text">
+                <h6 class="text-dark fw-bold mb-1">Bouazati Romaissae</h6>
+                <p class="text-muted small mb-0">
+                    <i class="fa-solid fa-graduation-cap me-1"></i> Étudiante chercheuse<br>
+                    <strong>Master MMSD</strong> (Modélisation Mathématique et Science des Données)<br>
+                    Faculté des Sciences et Techniques de Tanger (FSTT)
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

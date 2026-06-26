@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="p-4 bg-white rounded shadow-sm">
+            <h2 class="mb-1 text-dark fw-bold"><i class="fa-solid fa-file-signature text-primary me-2"></i>Émettre un Certificat (Signer un CSR)</h2>
+            <p class="text-muted mb-0">Soumettez une demande de signature de certificat (CSR). L'Autorité Intermédiaire (Intermediate CA) traitera la demande et signera le certificat final.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form action="{{ url_for('issue_cert') }}" method="POST">
+                    
+                    <div class="mb-3">
+                        <label for="common_name" class="form-label fw-bold text-secondary">Nom Commun (Common Name - CN)</label>
+                        <input type="text" class="form-control" id="common_name" name="common_name" placeholder="ex: mon-serveur.local ou utilisateur1" required>
+                        <div class="form-text">Ce nom servira également d'identifiant pour nommer le fichier généré.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="cert_type" class="form-label fw-bold text-secondary">Profil / Type de Certificat</label>
+                        <select class="form-select" id="cert_type" name="cert_type">
+                            <option value="server">Certificat Serveur (SSL/TLS HTTPs) - [serverAuth]</option>
+                            <option value="client">Certificat Client / Utilisateur - [clientAuth, emailProtection]</option>
+                        </select>
+                        <div class="form-text">Détermine les contraintes et usages de clés (Extended Key Usage) qui seront injectés par OpenSSL.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="csr_content" class="form-label fw-bold text-secondary">Demande de Signature de Certificat (CSR au format PEM)</label>
+                        <textarea class="form-control font-monospace small" id="csr_content" name="csr_content" rows="10" placeholder="-----BEGIN CERTIFICATE REQUEST-----\nMIIByjCCATMCAQAwgYkxCzAJBgNVBAYTAk1BMQswCQYDVQQIDA... \n-----END CERTIFICATE REQUEST-----" required></textarea>
+                        <div class="form-text">Collez ici l'intégralité du texte généré par le client (contenant sa clé publique).</div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                            <i class="fa-solid fa-gears me-2"></i>Signer et Générer le Certificat
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

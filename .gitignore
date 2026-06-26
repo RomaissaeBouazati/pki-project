@@ -1,0 +1,12 @@
+# Ignorer l'environnement virtuel Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Ignorer les fichiers temporaires du système
+.DS_Store
+
+# (Optionnel) Si tu ne veux pas envoyer tes clés privées de test sur GitHub :
+# intermediate-ca/private/*
+# root-ca/private/*
